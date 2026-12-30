@@ -1,0 +1,58 @@
+name: "P2P地震情報 (p2pquake)"
+version: "0.1.0"
+slug: "p2pquake"
+description: "P2P地震情報 WebSocket API を常時接続で受け、緊急地震速報(警報)・地震情報・津波予報を HA イベントと MQTT センサーへ低遅延で流すブリッジ"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: services
+boot: auto
+# Supervisor プロキシ経由で HA イベント (p2pquake_eew 等) を発火するため。
+# HA トークンはアドオンの外に出ない。Ingress パネルはない。
+homeassistant_api: true
+options:
+  # true でサンドボックス (2023年の再生データ、約30秒間隔、10分で強制切断)。
+  # 動作確認用。本番運用では必ず false。
+  sandbox: false
+  # EEW の地元判定に使う府県予報区と、地震情報/津波のキーワード。
+  home_pref: "静岡県"
+  home_keywords:
+    - "浜松"
+    - "静岡"
+  # 最後の EEW 報からこの秒数で binary_sensor を OFF に戻す (0 で無効)。
+  eew_active_seconds: 180
+  # (再)接続時に /v2/history で地震情報・津波予報の状態だけ追いつく。
+  history_catchup: true
+  # 地震感知情報解析結果 (9611) をイベント化する confidence の下限。
+  userquake_min_confidence: 0.9
+  # MQTT (センサー用)。空なら HA イベントのみで動く。
+  # Mosquitto アドオンなら host は core-mosquitto。TLS 検証が既定で、
+  # 自己署名証明書の場合は mqtt_tls_ca に証明書 PEM を貼る
+  # (改行が潰れても復元する)。平文は mqtt_tls: false を明示した場合のみ。
+  mqtt_host: ""
+  mqtt_port: 8883
+  mqtt_tls: true
+  mqtt_tls_ca: ""
+  mqtt_username: ""
+  mqtt_password: ""
+  mqtt_discovery_prefix: "homeassistant"
+  base_topic: "p2pquake"
+  log_level: "info"
+schema:
+  sandbox: bool
+  home_pref: str
+  home_keywords:
+    - str
+  eew_active_seconds: int(0,86400)
+  history_catchup: bool
+  userquake_min_confidence: float(0,1)
+  mqtt_host: str?
+  mqtt_port: port?
+  mqtt_tls: bool
+  mqtt_tls_ca: str?
+  mqtt_username: str?
+  mqtt_password: password?
+  mqtt_discovery_prefix: str
+  base_topic: str
+  log_level: list(debug|info|warning|error)

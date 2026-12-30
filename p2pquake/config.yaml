@@ -1,5 +1,5 @@
 name: "P2P地震情報 (p2pquake)"
-version: "0.1.0"
+version: "0.1.1"
 slug: "p2pquake"
 description: "P2P地震情報 WebSocket API を常時接続で受け、緊急地震速報(警報)・地震情報・津波予報を HA イベントと MQTT センサーへ低遅延で流すブリッジ"
 arch:

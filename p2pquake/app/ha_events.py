@@ -14,13 +14,23 @@ import time
 from urllib.parse import urlparse
 
 
+def _token_from_s6_env() -> str:
+    """with-contenv を通らない起動でも拾えるよう s6 の環境ファイルを見る。"""
+    try:
+        with open("/run/s6/container_environment/SUPERVISOR_TOKEN",
+                  encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 class HaEventFirer:
     def __init__(self, base: str | None = None, token: str | None = None,
                  timeout: float = 3.0):
         self.base = (base or os.environ.get("P2P_HA_API_BASE")
                      or "http://supervisor/core/api").rstrip("/")
-        self.token = token if token is not None else os.environ.get(
-            "SUPERVISOR_TOKEN", "")
+        self.token = token if token is not None else (
+            os.environ.get("SUPERVISOR_TOKEN", "") or _token_from_s6_env())
         self.timeout = timeout
         u = urlparse(self.base)
         self._scheme = u.scheme or "http"

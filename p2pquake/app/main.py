@@ -471,6 +471,9 @@ class Bridge:
             time.sleep(wait)
 
     def run(self) -> None:
+        log.info("SUPERVISOR_TOKEN %s; HA API ping %s",
+                 "present" if self.firer.token else "MISSING",
+                 "ok" if self.firer.ping() else "FAILED")
         threading.Thread(target=self.event_worker, daemon=True).start()
         threading.Thread(target=self.ha_ping_worker, daemon=True).start()
         threading.Thread(target=self.eew_expiry_worker, daemon=True).start()
